@@ -251,7 +251,7 @@ presence alone is therefore enough for `-dirty`.
 
 What the tag does not name is the **machine**. CI builds on `ubuntu-24.04` and
 installs host packages unpinned; GitHub rebuilds that image weekly, and the ABI
-floor described above depends on exactly this. The same three commits can
+floor described below depends on exactly this. The same three commits
 could therefore yield different bytes months apart — and it is worse than
 that: the build is not byte-reproducible at all. Measured on 2026-08-20, two
 dispatches of the same commit, minutes apart on the same runner image, produced
@@ -403,7 +403,11 @@ raises it — so `make package-appimage-verify` measures the whole package
 against that number and fails if a newer build host pushes it up.
 
 That floor is a property of the build host, not of the code — building on an
-older base lowers it for everyone.
+older base lowers it for everyone. The published package shows it: CI builds
+it on `ubuntu-24.04`, and measured on 2026-12-02 it needs only glibc 2.38,
+the figure the README and the release notes give.
+`make package-appimage-verify` prints what each build actually needs; its
+limit stays at 2.39 so that a package built on Debian 13 passes as well.
 
 Besides the C library the target has to provide **the OpenGL and X11 stack**:
 `libgl1` on Debian and Ubuntu (it pulls in `libX11`), `mesa-libGL` plus

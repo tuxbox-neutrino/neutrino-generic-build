@@ -259,7 +259,7 @@ als die Commits im Tag beschreiben. Ihre bloße Anwesenheit genügt deshalb für
 
 Nicht benannt wird die **Maschine**. CI baut auf `ubuntu-24.04` und
 installiert Hostpakete ungepinnt; GitHub erneuert dieses Image wöchentlich, und
-die ABI-Untergrenze weiter oben hängt genau daran. Dieselben drei Commits
+die ABI-Untergrenze weiter unten hängt genau daran. Dieselben drei Commits
 könnten Monate später also andere Bytes ergeben — tatsächlich ist es
 schlimmer: der Bau ist gar nicht bitreproduzierbar. Gemessen am 2026-08-20
 ergaben zwei Dispatches desselben Commits, Minuten auseinander auf demselben
@@ -423,7 +423,12 @@ misst deshalb das gesamte Paket gegen diese Zahl und schlägt fehl, wenn ein
 neuerer Build-Host sie nach oben schiebt.
 
 Diese Grenze ist eine Eigenschaft des Build-Hosts, nicht des Codes — auf einer
-älteren Basis zu bauen senkt sie für alle.
+älteren Basis zu bauen senkt sie für alle. Das veröffentlichte Paket zeigt es:
+CI baut es auf `ubuntu-24.04`, und gemessen am 2026-12-02 braucht es nur
+glibc 2.38, die Zahl, die README und Release-Notizen nennen.
+`make package-appimage-verify` gibt aus, was jeder Bau tatsächlich braucht;
+seine Grenze bleibt bei 2.39, damit auch ein auf Debian 13 gebautes Paket
+besteht.
 
 Neben der C-Bibliothek muss das Zielsystem **den OpenGL- und X11-Stack**
 mitbringen: `libgl1` auf Debian und Ubuntu (zieht `libX11` mit), `mesa-libGL`
