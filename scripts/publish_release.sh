@@ -61,7 +61,7 @@ sha256sum -c SHA256SUMS          # optional, checks the download
 ./Neutrino_*.AppImage
 \`\`\`
 
-Neutrino opens in a window, with its web interface at <http://localhost:31344>. With no DVB tuner it starts in simulation mode by itself, and everything but live TV works; with one it uses it. Set \`SIMULATE_FE\` yourself to overrule that.
+Neutrino opens in a window. Its web interface uses port 80 if it can bind it — usually only as root — and 8080 otherwise: <http://localhost:8080>. With no DVB tuner it starts in simulation mode by itself, and everything but live TV works; with one it uses it. Set \`SIMULATE_FE\` yourself to overrule that.
 
 **What it needs.** x86_64, and glibc 2.38 or newer — Debian 13 (2.41) and Ubuntu 24.04 (2.39) work, Debian 12 (2.36) and Ubuntu 22.04 (2.35) do not. Also \`libgl1\`, \`libglx0\` and \`libglvnd0\`, and a private mount namespace: unprivileged user namespaces are enough, \`bwrap\` works too, and as root neither is needed.
 
@@ -79,7 +79,7 @@ sha256sum -c SHA256SUMS          # optional, checks the download
 ./Neutrino_*.AppImage
 \`\`\`
 
-Neutrino öffnet sich in einem Fenster, die Weboberfläche liegt unter <http://localhost:31344>. Ohne DVB-Tuner startet es von selbst im Simulationsmodus, und alles außer Live-TV funktioniert; mit Tuner benutzt es ihn. Wer das übersteuern will, setzt \`SIMULATE_FE\` selbst.
+Neutrino öffnet sich in einem Fenster. Die Weboberfläche nimmt Port 80, wenn sie ihn belegen kann — meist nur als root —, und sonst 8080: <http://localhost:8080>. Ohne DVB-Tuner startet es von selbst im Simulationsmodus, und alles außer Live-TV funktioniert; mit Tuner benutzt es ihn. Wer das übersteuern will, setzt \`SIMULATE_FE\` selbst.
 
 **Was es braucht.** x86_64 und glibc 2.38 oder neuer — Debian 13 (2.41) und Ubuntu 24.04 (2.39) laufen, Debian 12 (2.36) und Ubuntu 22.04 (2.35) nicht. Dazu \`libgl1\`, \`libglx0\` und \`libglvnd0\` sowie ein privater Mount-Namespace: unprivilegierte User-Namespaces genügen, \`bwrap\` geht auch, als root braucht es keines von beidem.
 
@@ -97,7 +97,7 @@ sha256sum -c SHA256SUMS          # optional, checks the download
 ./Neutrino_*.AppImage
 \`\`\`
 
-Neutrino opens in a window, with its web interface at <http://localhost:31344>. With no DVB tuner it starts in simulation mode by itself, and everything but live TV works; with one it uses it. Set \`SIMULATE_FE\` yourself to overrule that.
+Neutrino opens in a window. Its web interface uses port 80 if it can bind it — usually only as root — and 8080 otherwise: <http://localhost:8080>. With no DVB tuner it starts in simulation mode by itself, and everything but live TV works; with one it uses it. Set \`SIMULATE_FE\` yourself to overrule that.
 
 **What it needs.** x86_64, and glibc 2.38 or newer — Debian 13 (2.41) and Ubuntu 24.04 (2.39) work, Debian 12 (2.36) and Ubuntu 22.04 (2.35) do not. Also \`libgl1\`, \`libglx0\` and \`libglvnd0\`, and a private mount namespace: unprivileged user namespaces are enough, \`bwrap\` works too, and as root neither is needed.
 
@@ -115,7 +115,7 @@ sha256sum -c SHA256SUMS          # optional, checks the download
 ./Neutrino_*.AppImage
 \`\`\`
 
-Neutrino öffnet sich in einem Fenster, die Weboberfläche liegt unter <http://localhost:31344>. Ohne DVB-Tuner startet es von selbst im Simulationsmodus, und alles außer Live-TV funktioniert; mit Tuner benutzt es ihn. Wer das übersteuern will, setzt \`SIMULATE_FE\` selbst.
+Neutrino öffnet sich in einem Fenster. Die Weboberfläche nimmt Port 80, wenn sie ihn belegen kann — meist nur als root —, und sonst 8080: <http://localhost:8080>. Ohne DVB-Tuner startet es von selbst im Simulationsmodus, und alles außer Live-TV funktioniert; mit Tuner benutzt es ihn. Wer das übersteuern will, setzt \`SIMULATE_FE\` selbst.
 
 **Was es braucht.** x86_64 und glibc 2.38 oder neuer — Debian 13 (2.41) und Ubuntu 24.04 (2.39) laufen, Debian 12 (2.36) und Ubuntu 22.04 (2.35) nicht. Dazu \`libgl1\`, \`libglx0\` und \`libglvnd0\` sowie ein privater Mount-Namespace: unprivilegierte User-Namespaces genügen, \`bwrap\` geht auch, als root braucht es keines von beidem.
 
