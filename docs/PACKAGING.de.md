@@ -257,7 +257,7 @@ eingelesen — wer dort den Compiler oder ffmpeg umstellt, baut etwas anderes,
 als die Commits im Tag beschreiben. Ihre bloße Anwesenheit genügt deshalb für
 `-dirty`.
 
-Nicht benannt wird die **Maschine**. CI baut auf `ubuntu-latest` und
+Nicht benannt wird die **Maschine**. CI baut auf `ubuntu-24.04` und
 installiert Hostpakete ungepinnt; GitHub erneuert dieses Image wöchentlich, und
 die ABI-Untergrenze weiter oben hängt genau daran. Dieselben drei Commits
 könnten Monate später also andere Bytes ergeben — tatsächlich ist es

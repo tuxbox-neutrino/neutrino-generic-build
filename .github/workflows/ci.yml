@@ -175,7 +175,12 @@ jobs:
     # works -- not yet how old a target the package can reach. Building in an
     # ubuntu:22.04 container to lower that floor is the next step, and needs the
     # artefact handed to a separate job for verification.
-    runs-on: ubuntu-latest
+    #
+    # A fixed release rather than ubuntu-latest: the runner's glibc becomes the
+    # package's floor, verify_appimage.sh rejects a package that needs more
+    # than the documented one (2.39, Ubuntu 24.04), and a label that moves on
+    # would raise it without anyone deciding to.
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     # No write permission here, deliberately. This job clones and executes
     # autogen.sh, configure scripts and Makefiles from two moving branch tips,

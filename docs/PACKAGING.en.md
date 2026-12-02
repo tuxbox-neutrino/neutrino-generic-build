@@ -249,7 +249,7 @@ exception: `Makefile.local` and `Makefile.local.post` are untracked as well, but
 and you build something other than what the commits in the tag describe. Their
 presence alone is therefore enough for `-dirty`.
 
-What the tag does not name is the **machine**. CI builds on `ubuntu-latest` and
+What the tag does not name is the **machine**. CI builds on `ubuntu-24.04` and
 installs host packages unpinned; GitHub rebuilds that image weekly, and the ABI
 floor described above depends on exactly this. The same three commits can
 could therefore yield different bytes months apart — and it is worse than
