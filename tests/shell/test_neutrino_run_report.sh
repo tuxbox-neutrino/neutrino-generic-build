@@ -98,17 +98,20 @@ elif ! command -v pgrep >/dev/null 2>&1; then
 	# instead of reporting an all-clear; that is the part still worth having.
 	sk "the single-instance guard refuses with 75" "pgrep not available"
 else
-	# A real executable named neutrino.real, not `exec -a`: that only rewrites
-	# argv[0] while the kernel keeps `comm` as "sleep", and `pgrep -x` compares
-	# comm -- the guard would never see the impostor and the assertion would
-	# pass against a guard that does nothing.
-	guard_sleep="$(command -v sleep 2>/dev/null || true)"
+	# A real file named neutrino.real, not `exec -a`: that only rewrites
+	# argv[0], while the kernel names the process after the file it executed
+	# and `pgrep -x` compares that name -- the guard would never see the
+	# impostor and the assertion would pass against a guard that does nothing.
+	# A script qualifies, since for a #! file the kernel takes the script's
+	# name. A renamed copy of sleep does not wherever coreutils is a multicall
+	# binary (uutils, busybox): it picks its applet from its own file name and
+	# refuses to run as neutrino.real. The trap takes the sleep down with it.
 	rm -rf "$WORK/guardbin"; mkdir -p "$WORK/guardbin"
-	guard_helper=""
-	if [ -n "$guard_sleep" ] && cp "$guard_sleep" "$WORK/guardbin/neutrino.real" 2>/dev/null; then
-		"$WORK/guardbin/neutrino.real" 30 &
-		guard_helper=$!
-	fi
+	printf '%s\n' '#!/bin/sh' "trap 'kill \$! 2>/dev/null; exit 0' TERM" \
+		'sleep "$1" &' wait > "$WORK/guardbin/neutrino.real"
+	chmod +x "$WORK/guardbin/neutrino.real"
+	"$WORK/guardbin/neutrino.real" 30 &
+	guard_helper=$!
 	guard_seen=""
 	guard_wait=0
 	while [ "$guard_wait" -lt 50 ]; do
@@ -124,7 +127,14 @@ else
 	else
 		guard_rc=0
 		NEUTRINO_BIN=/bin/true "$BASH_BIN" "$GUARD" >/dev/null 2>&1 || guard_rc=$?
-		if [ "$guard_rc" = 75 ]; then
+		# Seen once is not enough: an impostor that dies right after starting
+		# still passes the wait loop, and the guard then finds nothing to
+		# refuse. The verdict counts only if the impostor outlived the guard.
+		if ! kill -0 "$guard_helper" 2>/dev/null; then
+			fail=$((fail + 1))
+			printf 'FAIL %-46s %s\n' "the single-instance guard refuses with 75" \
+				"neutrino.real exited before the guard finished; exit=$guard_rc proves nothing"
+		elif [ "$guard_rc" = 75 ]; then
 			pass=$((pass + 1))
 			printf 'ok   %-46s exit=%s\n' "the single-instance guard refuses with 75" "$guard_rc"
 		else
@@ -134,8 +144,8 @@ else
 				"$([ "$guard_rc" -le 3 ] && printf ' -- a shutdown code, decoded as a clean run' || printf '')"
 		fi
 	fi
-	[ -z "$guard_helper" ] || kill "$guard_helper" 2>/dev/null || true
-	[ -z "$guard_helper" ] || wait "$guard_helper" 2>/dev/null || true
+	kill "$guard_helper" 2>/dev/null || true
+	wait "$guard_helper" 2>/dev/null || true
 fi
 
 # The other producer: the wrapper runtime-sync installs in front of the staged
