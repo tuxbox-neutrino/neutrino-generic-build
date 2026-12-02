@@ -19,7 +19,7 @@ Danke für Ihren Beitrag / Thank you for contributing!
    history is uniformly English. German is welcome in issues and pull request
    discussions.
 3. **Testing**: Run `make test` (plus relevant `package-*` targets) before submitting PRs. Provide notes on root usage in the PR description.
-4. **CI**: GitHub Actions gates every push and pull request to `master` with the shell unit tests and the dependency preflight on Debian 12/13, Fedora 41, and Ubuntu 22.04/24.04. A full source build (Debian 12, Fedora 41, and Ubuntu 24.04) additionally runs for release tags.
+4. **CI**: GitHub Actions gates every push and pull request to `master` with the shell unit tests and the dependency preflight on Debian 12/13, Fedora 41, and Ubuntu 22.04/24.04. A full source build (Debian 12/13, Fedora 41, and Ubuntu 24.04) additionally runs for release tags, manual dispatches and the monthly scheduled build.
    The AppImage is built on demand through `workflow_dispatch` — from the
    Actions tab or `gh workflow run CI` — because it takes over an hour and is
    not wanted on every push. There is deliberately no nightly build; one worth

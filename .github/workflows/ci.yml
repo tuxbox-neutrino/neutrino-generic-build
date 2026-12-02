@@ -117,6 +117,7 @@ jobs:
       matrix:
         include:
           - { image: "debian:12",     slug: "debian-12",     experimental: false }
+          - { image: "debian:13",     slug: "debian-13",     experimental: false }
           - { image: "fedora:41",     slug: "fedora-41",     experimental: false }
           - { image: "ubuntu:24.04",  slug: "ubuntu-2404",   experimental: false }
     steps:
