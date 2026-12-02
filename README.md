@@ -91,6 +91,27 @@ Die Weboberfläche liegt unter <http://localhost:31344>. Rechne für den ersten
 Build mit ~2 GB freiem Plattenplatz und etwas Geduld: FFmpeg wird lokal
 übersetzt. Der [Schnellstart](docs/QUICKSTART.de.md) führt durch alles Weitere.
 
+**Einfach starten:** Wer Neutrino nur ansehen will, nimmt statt des Builds das
+fertige AppImage — keine Toolchain, keine Abhängigkeiten, eine Datei. Es liegt
+im [neuesten Release](https://github.com/tuxbox-neutrino/neutrino-generic-build/releases/latest):
+
+```bash
+chmod +x Neutrino_*.AppImage
+sha256sum -c SHA256SUMS          # optional, prüft den Download
+./Neutrino_*.AppImage
+```
+
+Ohne Tuner startet auch das AppImage von selbst im Simulationsmodus. Es braucht
+**glibc 2.38 oder neuer**: Debian 13 (2.41) und Ubuntu 24.04 (2.39) laufen,
+Debian 12 (2.36) und Ubuntu 22.04 (2.35) nicht. Dazu `libgl1`, `libglx0` und
+`libglvnd0` sowie ein privater Mount-Namespace: unprivilegierte User-Namespaces
+genügen, `bwrap` geht auch, als root braucht es keines von beidem. Einstellungen
+liegen unter `~/.local/share/neutrino-appimage`; außerhalb des
+Benutzerverzeichnisses wird nichts geschrieben. `latest` ersetzt jeder
+veröffentlichende Lauf, die `build/…`-Releases bleiben stehen. Beides sind
+PC-Builds — Images für einen echten Receiver kommen von
+[tuxbox-os-builder](https://github.com/tuxbox-neutrino/tuxbox-os-builder).
+
 - [Projektüberblick](docs/README.de.md) – Voraussetzungen, Build-Struktur.
 - [Schnellstart](docs/QUICKSTART.de.md) – Schnellster Ablauf: Klonen → Bauen → Starten.
 - [Test-Handbuch](docs/TESTING.de.md) – GUI/Web-Smoketests, optionale Hardwareprüfungen, CI-Hinweise.

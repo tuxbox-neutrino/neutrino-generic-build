@@ -226,11 +226,12 @@ jobs:
         run: DEPS_ALLOW_SUDO=1 make bootstrap
       - name: Build the AppImage
         run: make package-appimage
-      # The floor promised for this package: README.md and the release notes in
-      # scripts/publish_release.sh say glibc 2.38. The script's default, 2.39,
+      # The floor promised for this package: README.md (English and German
+      # part), the release notes in scripts/publish_release.sh and
+      # docs/PACKAGING.*.md say glibc 2.38. The script's default, 2.39,
       # leaves room for a build on Debian 13, whose bundled libsystemd needs
       # it; held only to that, this package could come to need 2.39 and still
-      # pass while the download page says 2.38. Raise the three together.
+      # pass while the download page says 2.38. Change them together.
       - name: Verify the AppImage
         env:
           APPIMAGE_GLIBC_FLOOR: '2.38'
