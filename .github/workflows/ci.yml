@@ -177,10 +177,10 @@ jobs:
     # ubuntu:22.04 container to lower that floor is the next step, and needs the
     # artefact handed to a separate job for verification.
     #
-    # A fixed release rather than ubuntu-latest: the runner's glibc becomes the
-    # package's floor, verify_appimage.sh rejects a package that needs more
-    # than the documented one (2.39, Ubuntu 24.04), and a label that moves on
-    # would raise it without anyone deciding to.
+    # A fixed release rather than ubuntu-latest: the runner's glibc caps what
+    # the package can need, verify_appimage.sh rejects a package that needs
+    # more than the documented floor (set at the Verify step below), and a
+    # label that moves on would raise it without anyone deciding to.
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     # No write permission here, deliberately. This job clones and executes
@@ -226,7 +226,14 @@ jobs:
         run: DEPS_ALLOW_SUDO=1 make bootstrap
       - name: Build the AppImage
         run: make package-appimage
+      # The floor promised for this package: README.md and the release notes in
+      # scripts/publish_release.sh say glibc 2.38. The script's default, 2.39,
+      # leaves room for a build on Debian 13, whose bundled libsystemd needs
+      # it; held only to that, this package could come to need 2.39 and still
+      # pass while the download page says 2.38. Raise the three together.
       - name: Verify the AppImage
+        env:
+          APPIMAGE_GLIBC_FLOOR: '2.38'
         run: make package-appimage-verify
       # Uploaded even when verification failed: the package is the evidence
       # needed to work out why, and rebuilding it locally takes an hour.

@@ -406,8 +406,9 @@ That floor is a property of the build host, not of the code — building on an
 older base lowers it for everyone. The published package shows it: CI builds
 it on `ubuntu-24.04`, and measured on 2026-12-02 it needs only glibc 2.38,
 the figure the README and the release notes give.
-`make package-appimage-verify` prints what each build actually needs; its
-limit stays at 2.39 so that a package built on Debian 13 passes as well.
+`make package-appimage-verify` prints what each build actually needs. CI holds
+its package to that figure with `APPIMAGE_GLIBC_FLOOR=2.38`; the default stays
+at 2.39 so that a package built on Debian 13 passes as well.
 
 Besides the C library the target has to provide **the OpenGL and X11 stack**:
 `libgl1` on Debian and Ubuntu (it pulls in `libX11`), `mesa-libGL` plus

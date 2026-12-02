@@ -426,9 +426,9 @@ Diese Grenze ist eine Eigenschaft des Build-Hosts, nicht des Codes — auf einer
 älteren Basis zu bauen senkt sie für alle. Das veröffentlichte Paket zeigt es:
 CI baut es auf `ubuntu-24.04`, und gemessen am 2026-12-02 braucht es nur
 glibc 2.38, die Zahl, die README und Release-Notizen nennen.
-`make package-appimage-verify` gibt aus, was jeder Bau tatsächlich braucht;
-seine Grenze bleibt bei 2.39, damit auch ein auf Debian 13 gebautes Paket
-besteht.
+`make package-appimage-verify` gibt aus, was jeder Bau tatsächlich braucht.
+CI hält sein Paket mit `APPIMAGE_GLIBC_FLOOR=2.38` an diese Zahl; die Vorgabe
+bleibt bei 2.39, damit auch ein auf Debian 13 gebautes Paket besteht.
 
 Neben der C-Bibliothek muss das Zielsystem **den OpenGL- und X11-Stack**
 mitbringen: `libgl1` auf Debian und Ubuntu (zieht `libX11` mit), `mesa-libGL`
