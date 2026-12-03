@@ -32,7 +32,9 @@ work, Debian 12 (2.36) and Ubuntu 22.04 (2.35) do not — plus `libgl1`,
 `libglx0`, `libglvnd0` and a private mount namespace (unprivileged user
 namespaces are enough, `bwrap` also works, as root neither is needed). Settings
 live in `~/.local/share/neutrino-appimage`; nothing is written outside your home
-directory.
+directory. The AppImage's web interface uses port 80 if it can bind it —
+usually only as root — and 8080 otherwise: <http://localhost:8080>.
+Port 31344, named above, applies only to a build of your own.
 
 `latest` is replaced by every publishing run. The `build/…` releases stay put.
 Both are PC builds — images for a real receiver come from
@@ -107,7 +109,10 @@ Debian 12 (2.36) und Ubuntu 22.04 (2.35) nicht. Dazu `libgl1`, `libglx0` und
 `libglvnd0` sowie ein privater Mount-Namespace: unprivilegierte User-Namespaces
 genügen, `bwrap` geht auch, als root braucht es keines von beidem. Einstellungen
 liegen unter `~/.local/share/neutrino-appimage`; außerhalb des
-Benutzerverzeichnisses wird nichts geschrieben. `latest` ersetzt jeder
+Benutzerverzeichnisses wird nichts geschrieben. Beim AppImage nimmt die
+Weboberfläche Port 80, wenn sie ihn belegen kann — meist nur als root —, und
+sonst 8080: <http://localhost:8080>. Der oben genannte Port 31344 gilt nur
+für den eigenen Build. `latest` ersetzt jeder
 veröffentlichende Lauf, die `build/…`-Releases bleiben stehen. Beides sind
 PC-Builds — Images für einen echten Receiver kommen von
 [tuxbox-os-builder](https://github.com/tuxbox-neutrino/tuxbox-os-builder).
