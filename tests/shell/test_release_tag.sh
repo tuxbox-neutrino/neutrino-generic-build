@@ -405,7 +405,7 @@ want="build/2026.8.42-abcdef1-hal${HAL}-dvbsi${DVBSI}"
 
 # --- the libstb-hal half ---
 # It is the only input nobody passes in, so it is the one that can move
-# unnoticed: make/neutrino.mk clones LIBSTB_HAL_GIT_REF (`mpx`) at its tip.
+# unnoticed: make/neutrino.mk clones LIBSTB_HAL_GIT_REF (`master`) at its tip.
 make_tree "$SLUG_JSON"
 hal_dirty_before=$(LIBSTB_HAL_DIR="$WORK/hal" "$WORK/tree/scripts/release_tag.sh" abcdef1 2>&1) || hal_dirty_before="rc=$?"
 echo changed > "$WORK/hal/hal.txt"

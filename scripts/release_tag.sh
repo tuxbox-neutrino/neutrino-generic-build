@@ -14,7 +14,7 @@
 #
 #   slug   which Neutrino is inside (version_info.sh)
 #   build  what built it -- packaging, recipes, patches
-#   hal    libstb-hal: make/neutrino.mk clones LIBSTB_HAL_GIT_REF (`mpx`) at
+#   hal    libstb-hal: make/neutrino.mk clones LIBSTB_HAL_GIT_REF (`master`) at
 #          its tip
 #   dvbsi  libdvbsi++: make/deps.mk clones DVBSI_GIT_REF (`master`) at its tip
 #

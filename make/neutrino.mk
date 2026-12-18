@@ -5,7 +5,12 @@
 PATCH_HELPER := $(ROOT_DIR)/scripts/apply_patch_dir.sh
 
 LIBSTB_HAL_GIT_URL ?= https://github.com/tuxbox-neutrino/libstb-hal.git
-LIBSTB_HAL_GIT_REF ?= mpx
+LIBSTB_HAL_GIT_REF ?= master
+# A branch that gets no new commits. An existing checkout on it stops the
+# build when LIBSTB_HAL_GIT_REF is a branch of origin and the checkout is not
+# at its commit: building it would hand out an outdated library without any
+# sign of it. Naming it as LIBSTB_HAL_GIT_REF still builds it.
+LIBSTB_HAL_RETIRED_REF ?= mpx
 LIBSTB_HAL_VERSION ?= $(LIBSTB_HAL_GIT_REF)
 LIBSTB_HAL_FORCE ?= 0
 LIBSTB_HAL_CONFIGURE_STAMP := $(LIBSTB_HAL_BUILD_DIR)/.configured
@@ -152,6 +157,16 @@ libstb-hal-source-sync: | $(LIBSTB_HAL_DIR)/.git $(LIBSTB_HAL_BUILD_DIR)
 		exit 1; \
 	elif [ -n "$$want_sha" ] && [ "$$head_sha" = "$$want_sha" ]; then \
 		echo "[libstb-hal] Source tree already at $(LIBSTB_HAL_GIT_REF); nothing to update."; \
+	elif [ -n "$(LIBSTB_HAL_RETIRED_REF)" ] && [ "$$current_branch" = "$(LIBSTB_HAL_RETIRED_REF)" ] && \
+	     git -C $(LIBSTB_HAL_DIR) show-ref --verify --quiet refs/remotes/origin/$(LIBSTB_HAL_GIT_REF); then \
+		echo "[libstb-hal] ERROR: source tree $(LIBSTB_HAL_DIR) is on branch '$(LIBSTB_HAL_RETIRED_REF)'." >&2; \
+		echo "[libstb-hal]        That branch gets no new commits; development is on '$(LIBSTB_HAL_GIT_REF)'." >&2; \
+		echo "[libstb-hal]        The builder never moves an existing checkout. Switch it with this line;" >&2; \
+		echo "[libstb-hal]        it stops at the first step that fails:" >&2; \
+		echo "[libstb-hal]          (cd $(LIBSTB_HAL_DIR) && git fetch origin && git -c checkout.defaultRemote=origin checkout $(LIBSTB_HAL_GIT_REF) && git merge --ff-only origin/$(LIBSTB_HAL_GIT_REF))" >&2; \
+		echo "[libstb-hal]        Commits of your own stay on '$(LIBSTB_HAL_RETIRED_REF)'. To build that branch on" >&2; \
+		echo "[libstb-hal]        purpose, set LIBSTB_HAL_GIT_REF=$(LIBSTB_HAL_RETIRED_REF)." >&2; \
+		exit 1; \
 	else \
 		if [ -n "$$current_branch" ]; then \
 			at="branch '$$current_branch'"; \

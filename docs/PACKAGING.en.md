@@ -229,7 +229,7 @@ build/<slug>-<build commit>-hal<libstb-hal>-dvbsi<libdvbsi++>[-dirty]
 The slug says which Neutrino is inside; the build system commit says what built
 it — packaging, recipes, patches. The last two parts are needed because
 libstb-hal and libdvbsi++ are the two dependencies that are **not pinned**:
-`make/neutrino.mk` clones `LIBSTB_HAL_GIT_REF` (`mpx`) at its tip and
+`make/neutrino.mk` clones `LIBSTB_HAL_GIT_REF` (`master`) at its tip and
 `make/deps.mk` clones `DVBSI_GIT_REF` (`master`) at its tip, so either can
 change without any other part moving. ffmpeg needs no part of its own;
 `make/third_party/ffmpeg.mk` pins a version.

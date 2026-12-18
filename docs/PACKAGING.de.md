@@ -236,7 +236,7 @@ build/<slug>-<Buildsystem-Commit>-hal<libstb-hal>-dvbsi<libdvbsi++>[-dirty]
 Der Slug sagt, welches Neutrino drin ist; der Buildsystem-Commit sagt, was es
 gebaut hat — Packaging, Rezepte, Patches. Die letzten beiden Teile sind nötig,
 weil libstb-hal und libdvbsi++ die beiden Abhängigkeiten sind, die **nicht
-gepinnt** sind: `make/neutrino.mk` klont `LIBSTB_HAL_GIT_REF` (`mpx`) an der
+gepinnt** sind: `make/neutrino.mk` klont `LIBSTB_HAL_GIT_REF` (`master`) an der
 Spitze, `make/deps.mk` klont `DVBSI_GIT_REF` (`master`) an der Spitze. Beider
 Inhalt kann sich ändern, ohne dass ein anderer Teil sich bewegt. ffmpeg braucht
 keinen eigenen Teil, `make/third_party/ffmpeg.mk` pinnt eine Version.

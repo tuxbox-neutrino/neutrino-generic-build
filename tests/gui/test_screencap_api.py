@@ -183,7 +183,8 @@ def neutrino(tmp_path: Path, owned_display):
     if not _binary_has("sc_grab_osd"):
         pytest.skip(
             "the installed binary predates 01a170ca (no screencap inproc "
-            "backend); run `make neutrino` against mpx.screencap"
+            "backend); run `make neutrino` against the libstb-hal "
+            "screencap branch"
         )
     workdir = tmp_path / "screencap"
     (workdir / "config").mkdir(parents=True)
