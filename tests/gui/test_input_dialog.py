@@ -162,12 +162,14 @@ def _try_locate_space_key(
 
     Leaves the selection on the neighbouring key, one step to the left.
 
-    The key is found by moving, not by geometry: moveFocus() clamps at
-    the grid edges, so overshooting DOWN and RIGHT lands on the
-    bottom-right cell whatever was selected before, and the diff between
-    the two shots is exactly those two keys - once the self-repainting
-    band is masked out, or the clock in the corner would widen that diff
-    to most of the screen.
+    The key is found by moving, not by geometry. It is the last one of the
+    bottom row: DOWN stops at that row, while LEFT and RIGHT wrap around
+    in it. So the step from its last key to its first one changes two
+    cells at opposite ends of the grid, where every other step changes two
+    neighbours. From there LEFT goes back to the space key, and the next
+    LEFT leaves a diff of exactly the two keys measured here - once the
+    self-repainting band is masked out, or the clock in the corner would
+    widen that diff to most of the screen.
 
     That diff is also the proof that the walk arrived: a menu row moves
     differently from a pair of grid cells, so the caller can tell a
@@ -176,51 +178,50 @@ def _try_locate_space_key(
     """
     _send("DOWN")
     _send(*(["DOWN"] * 4))
-    _send(*(["RIGHT"] * 14))
     # Probed here and not earlier: the focus is on the keyboard from the
     # first DOWN on, so the field caret has stopped blinking.
     ticking = _clock_band(tmp_path)
 
-    # Measured up to three times. A whole-frame diff sees everything that
-    # repainted between the two shots, and now and then something else
-    # does - a late repaint of the dialog, an overlay settling. Those do
-    # not repeat, so a measurement that does not look like two adjacent
-    # cells is taken again rather than believed. RIGHT clamps at the
-    # grid edge, so each attempt starts on the space key again.
-    box = (0, 0, 0, 0)
-    for _attempt in range(3):
-        _send(*(["RIGHT"] * 14))
-        # Anchored to the grid edge, not to the step count: 13 steps
-        # reach the last of 14 columns and the 14th is slack, so a single
-        # lost RIGHT would leave the selection one cell short and every
-        # measurement below would describe the wrong key. One more RIGHT
-        # must therefore change nothing - that is what "clamped at the
-        # edge" looks like.
-        utils.capture_x11(shot_selected)
-        _send("RIGHT")
-        utils.capture_x11(shot_neighbor)
-        if utils.images_differ(
-            utils.blank_region(shot_selected, ticking, "notick"),
-            utils.blank_region(shot_neighbor, ticking, "notick"),
-        ) != 0:
+    def step(
+        key: str, before: Path, after: Path
+    ) -> tuple[int, int, int, int] | None:
+        """One key press: the box it changed, or None when nothing did."""
+        utils.capture_x11(before)
+        _send(key)
+        utils.capture_x11(after)
+        masked = [
+            utils.blank_region(shot, ticking, "notick") for shot in (before, after)
+        ]
+        if utils.images_differ(*masked) == 0:
+            return None
+        return utils.diff_bbox(*masked)
+
+    # A dialog that has just opened has its first column selected, so one
+    # LEFT lands on the space key. Not taken for granted: the walk goes on
+    # to the right until it has seen the row wrap, which also covers a lost
+    # key. A whole-frame diff sees everything that repainted between the
+    # two shots, and now and then something else does - a late repaint of
+    # the dialog, an overlay settling. Those do not repeat, so a
+    # measurement that does not look like two adjacent cells is taken
+    # again rather than believed.
+    _send("LEFT")
+    lost = 0
+    for _attempt in range(18):
+        wrap = step("RIGHT", shot_neighbor, shot_selected)
+        if wrap is None:
+            lost += 1
+            if lost == 3:
+                return None
+            continue
+        screen_w, screen_h = utils.screenshot_size(shot_selected)
+        if wrap[2] < screen_w // 3:
             continue
 
         _send("LEFT")
-        utils.capture_x11(shot_neighbor)
-        if utils.images_differ(
-            utils.blank_region(shot_selected, ticking, "notick"),
-            utils.blank_region(shot_neighbor, ticking, "notick"),
-        ) == 0:
-            # LEFT moved nothing - the key never arrived, so there is no
-            # pair to measure and diff_bbox would fail on a blank mask.
+        box = step("LEFT", shot_selected, shot_neighbor)
+        if box is None:
             continue
-
-        box = utils.diff_bbox(
-            utils.blank_region(shot_selected, ticking, "notick"),
-            utils.blank_region(shot_neighbor, ticking, "notick"),
-        )
         x, y, w, h = box
-        screen_w, screen_h = utils.screenshot_size(shot_selected)
         # A pair of adjacent grid cells: small, in the lower half where
         # the keyboard is, and about as wide as two cells rather than as
         # wide as a menu row - a walk that ended up on another screen
@@ -230,8 +231,6 @@ def _try_locate_space_key(
             break
     else:
         return None
-
-    x, y, w, h = box
 
     # Interior of the right half: the cell gap, the rounded corners and
     # the background beyond them differ from the key body as well. The
@@ -323,8 +322,8 @@ def _open_verified(tmp_path: Path):
         "no pair of keyboard keys could be measured in three attempts. "
         "Either the walk never reached the dialog - a reordered demo menu, "
         "or keys lost on the way in - or the keyboard itself is at fault: "
-        "a selection highlight that no longer shows, or moveFocus() no "
-        "longer clamping at the grid edge would look exactly like this"
+        "a selection highlight that no longer shows, or a row that no "
+        "longer wraps around would look exactly like this"
     )
 
 
@@ -405,11 +404,11 @@ def _read_typed_letter_row(
     from the field via OCR.
 
     Expects the key selection where _open_verified() leaves it: next to
-    the space key on the bottom grid row. LEFT and UP clamp at the grid
-    edges, so overshooting lands on the letter row's first cell from
-    anywhere. The six glyphs there spell the layout's own name - qwertz
-    or qwerty - in the field's large font, which is the easiest text
-    OCR will ever get.
+    the space key on the bottom grid row. That row wraps around, so two
+    RIGHTs lead over the space key to its first cell, and two UPs from
+    there to the first cell of the letter row. The six glyphs there spell
+    the layout's own name - qwertz or qwerty - in the field's large font,
+    which is the easiest text OCR will ever get.
 
     The selection walks back to the row start before the second shot,
     so the diff between the two shots is the field text alone and the
@@ -418,8 +417,8 @@ def _read_typed_letter_row(
     shot_pre = tmp_path / f"typed_pre_{tag}.png"
     shot_post = tmp_path / f"typed_post_{tag}.png"
 
-    _send(*(["LEFT"] * 14))
-    _send(*(["UP"] * 2))
+    _send("RIGHT", "RIGHT")
+    _send("UP", "UP")
     utils.capture_x11(shot_pre)
     for _ in range(6):
         _send("OK", "RIGHT")
