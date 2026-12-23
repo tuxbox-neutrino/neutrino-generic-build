@@ -86,10 +86,13 @@ def _walk_to_demo(tmp_path: Path, steps_up: int) -> None:
 
 
 def _read(tmp_path: Path, region: tuple[int, int, int, int], tag: str) -> str:
-    """OCR of a result box: white text on blue, which plain grey reads."""
+    """OCR of a result box: white text on blue, which plain grey reads.
+    As one block of text (--psm 6): left to find the blocks itself,
+    Tesseract now and then drops the short line with the value."""
     shot = tmp_path / f"{tag}.png"
     utils.capture_x11(shot)
-    return utils.ocr_image(utils.crop_region(shot, region, f"_{tag}", scale=3))
+    crop = utils.crop_region(shot, region, f"_{tag}", scale=3)
+    return utils.ocr_image(crop, "--psm 6")
 
 
 def _read_hint(tmp_path: Path, tag: str) -> str:

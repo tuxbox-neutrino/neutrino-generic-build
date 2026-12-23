@@ -682,8 +682,9 @@ def read_layout_token(strip: Path, tag: str, case_sensitive: bool = False) -> st
     return token
 
 
-def ocr_image(path: Path) -> str:
-    """Perform OCR on image using Tesseract, skip if binary missing."""
+def ocr_image(path: Path, config: str = "") -> str:
+    """Perform OCR on image using Tesseract, skip if binary missing.
+    config is passed on to Tesseract, e.g. its page segmentation mode."""
     require_binary("tesseract")
     require_module("pytesseract")
     require_module("cv2")
@@ -695,7 +696,7 @@ def ocr_image(path: Path) -> str:
     if image is None:
         pytest.skip(f"Failed to read screenshot at {path}")
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    return pytesseract.image_to_string(gray)
+    return pytesseract.image_to_string(gray, config=config)
 
 
 def require_module(name: str) -> None:
