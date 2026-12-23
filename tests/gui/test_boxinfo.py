@@ -19,6 +19,7 @@ from .neutrino_run import (
     send_keys,
     settle,
 )
+from .test_screencap_api import _settle_startup
 
 
 def _seed_config(config: Path, recording_dir: str) -> None:
@@ -139,9 +140,14 @@ def test_boxinfo_opens_and_back_remains_responsive(
         extra_env=test_env,
     )
     try:
-        assert instance.wait_for("[neutrino] initialized everything", timeout=60), (
-            "Neutrino did not reach live mode"
-        )
+        # On settings without a web password the start draws one and shows it in
+        # a box ahead of the main loop, for up to five minutes. The input FIFO
+        # is there before that box, so one key can come too early.
+        _settle_startup(instance)
+        deadline = time.monotonic() + 60
+        while not instance.wait_for("[neutrino] initialized everything", timeout=5):
+            assert time.monotonic() < deadline, "Neutrino did not reach live mode"
+            send_keys("BACK")
         time.sleep(3)
 
         # Dismiss a possible startup/playback hint, then use the same direct
